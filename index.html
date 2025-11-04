@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Symptom Checker</title>
+    <style>
+        :root {
+            --color-primary: #2563eb;
+            --color-primary-hover: #1d4ed8;
+            --color-success: #10b981;
+            --color-warning: #f59e0b;
+            --color-danger: #ef4444;
+            --color-bg: #f8fafc;
+            --color-surface: #ffffff;
+            --color-text: #1e293b;
+            --color-text-secondary: #64748b;
+            --color-border: #e2e8f0;
+            --radius-base: 12px;
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--color-text);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+
+        .card {
+            background: var(--color-surface);
+            border-radius: var(--radius-base);
+            padding: 30px;
+            box-shadow: var(--shadow-lg);
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            color: var(--color-text);
+            font-weight: 600;
+        }
+
+        .symptom-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .symptom-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid var(--color-border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .symptom-input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--color-primary-hover);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-analyze {
+            width: 100%;
+            padding: 16px;
+            font-size: 1.1rem;
+            margin-top: 10px;
+        }
+
+        .symptom-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .symptom-tag {
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 8px 16px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+        }
+
+        .symptom-tag button {
+            background: none;
+            border: none;
+            color: #1e40af;
+            cursor: pointer;
+            font-size: 1.2rem;
+            line-height: 1;
+            padding: 0;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .symptom-tag button:hover {
+            color: #ef4444;
+        }
+
+        .quick-symptoms {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .quick-symptom-btn {
+            padding: 10px 16px;
+            border: 2px solid var(--color-border);
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .quick-symptom-btn:hover {
+            border-color: var(--color-primary);
+            background: #eff6ff;
+        }
+
+        .quick-symptom-btn.selected {
+            background: var(--color-primary);
+            color: white;
+            border-color: var(--color-primary);
+        }
+
+        .results {
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .diagnosis-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: var(--radius-base);
+            margin-bottom: 20px;
+        }
+
+        .diagnosis-card h3 {
+            font-size: 1.6rem;
+            margin-bottom: 10px;
+        }
+
+        .diagnosis-card p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+
+        .severity-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+
+        .severity-low {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+
+        .severity-medium {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+        }
+
+        .severity-high {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        .condition-list {
+            list-style: none;
+        }
+
+        .condition-item {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--color-primary);
+        }
+
+        .condition-item h4 {
+            font-size: 1.2rem;
+            color: var(--color-primary);
+            margin-bottom: 8px;
+        }
+
+        .condition-item p {
+            color: var(--color-text-secondary);
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        .match-score {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .recommendations {
+            background: #fef3c7;
+            border: 2px solid #fbbf24;
+            border-radius: var(--radius-base);
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .recommendations h4 {
+            color: #92400e;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .recommendations ul {
+            color: #78350f;
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+
+        .disclaimer {
+            background: #fee2e2;
+            border: 2px solid #fca5a5;
+            border-radius: var(--radius-base);
+            padding: 15px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .disclaimer p {
+            color: #991b1b;
+            font-weight: 500;
+            margin: 0;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--color-text-secondary);
+        }
+
+        .empty-state svg {
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .quick-symptoms {
+                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 6L9 17l-5-5"/>
+                </svg>
+                Medical Symptom Checker
+            </h1>
+            <p>Get preliminary insights about your symptoms</p>
+        </div>
+
+        <div class="card">
+            <h2 class="section-title">Enter Your Symptoms</h2>
+            
+            <div class="symptom-input-group">
+                <input type="text" id="symptomInput" class="symptom-input" placeholder="Type a symptom (e.g., headache, fever)..." />
+                <button class="btn btn-primary" onclick="addSymptom()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Add
+                </button>
+            </div>
+
+            <div id="symptomTags" class="symptom-tags"></div>
+
+            <h3 style="font-size: 1.1rem; margin: 20px 0 15px 0; color: var(--color-text-secondary);">Or select common symptoms:</h3>
+            <div class="quick-symptoms" id="quickSymptoms"></div>
+
+            <button class="btn btn-primary btn-analyze" onclick="analyzeSymptoms()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin: 0 auto;">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="m21 21-4.35-4.35"></path>
+                </svg>
+                Analyze Symptoms
+            </button>
+        </div>
+
+        <div id="results" class="results">
+            <div class="card">
+                <div class="diagnosis-card">
+                    <h3>Analysis Results</h3>
+                    <p id="diagnosisSummary"></p>
+                    <span id="severityBadge" class="severity-badge"></span>
+                </div>
+
+                <h3 class="section-title">Possible Conditions</h3>
+                <ul id="conditionList" class="condition-list"></ul>
+
+                <div class="recommendations">
+                    <h4>⚕️ Recommendations</h4>
+                    <ul id="recommendationList"></ul>
+                </div>
+
+                <div class="disclaimer">
+                    <p>⚠️ This is not a medical diagnosis. Please consult a healthcare professional for proper evaluation.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Medical knowledge base
+        const medicalDatabase = {
+            'Common Cold': {
+                symptoms: ['runny nose', 'sneezing', 'cough', 'sore throat', 'mild fever', 'fatigue'],
+                severity: 'low',
+                description: 'A viral infection of the upper respiratory tract, usually self-limiting.',
+                recommendations: ['Rest and stay hydrated', 'Use over-the-counter cold medications', 'Usually resolves in 7-10 days']
+            },
+            'Influenza (Flu)': {
+                symptoms: ['high fever', 'body aches', 'fatigue', 'cough', 'sore throat', 'headache', 'chills'],
+                severity: 'medium',
+                description: 'A viral infection that attacks the respiratory system with more severe symptoms than common cold.',
+                recommendations: ['Rest and drink plenty of fluids', 'Antiviral medications may help if taken early', 'Seek medical attention if symptoms worsen']
+            },
+            'Migraine': {
+                symptoms: ['severe headache', 'nausea', 'sensitivity to light', 'sensitivity to sound', 'dizziness'],
+                severity: 'medium',
+                description: 'A neurological condition characterized by intense, debilitating headaches.',
+                recommendations: ['Rest in a dark, quiet room', 'Apply cold compress to head', 'Consult doctor for prescription medications']
+            },
+            'Food Poisoning': {
+                symptoms: ['nausea', 'vomiting', 'diarrhea', 'stomach pain', 'fever', 'weakness'],
+                severity: 'medium',
+                description: 'Illness caused by eating contaminated food with bacteria, viruses, or parasites.',
+                recommendations: ['Stay hydrated with clear fluids', 'Avoid solid foods initially', 'Seek medical help if symptoms are severe or persistent']
+            },
+            'Allergic Reaction': {
+                symptoms: ['rash', 'itching', 'sneezing', 'runny nose', 'watery eyes', 'swelling'],
+                severity: 'medium',
+                description: 'Immune system response to a substance that is usually harmless.',
+                recommendations: ['Identify and avoid the allergen', 'Take antihistamines', 'Seek immediate help if breathing difficulties occur']
+            },
+            'Gastritis': {
+                symptoms: ['stomach pain', 'nausea', 'bloating', 'loss of appetite', 'indigestion'],
+                severity: 'medium',
+                description: 'Inflammation of the stomach lining causing digestive discomfort.',
+                recommendations: ['Avoid spicy and acidic foods', 'Eat smaller, frequent meals', 'Consult doctor for persistent symptoms']
+            },
+            'Tension Headache': {
+                symptoms: ['headache', 'neck pain', 'shoulder tension', 'fatigue'],
+                severity: 'low',
+                description: 'Most common type of headache caused by muscle tension and stress.',
+                recommendations: ['Practice relaxation techniques', 'Apply warm compress to neck', 'Take over-the-counter pain relievers']
+            },
+            'Dehydration': {
+                symptoms: ['dizziness', 'fatigue', 'dry mouth', 'decreased urination', 'weakness'],
+                severity: 'medium',
+                description: 'Occurs when your body loses more fluid than you take in.',
+                recommendations: ['Drink water and electrolyte solutions', 'Avoid caffeine and alcohol', 'Seek medical attention if severe']
+            },
+            'Anxiety': {
+                symptoms: ['rapid heartbeat', 'sweating', 'shortness of breath', 'nervousness', 'difficulty concentrating'],
+                severity: 'medium',
+                description: 'Mental health condition characterized by excessive worry and physical symptoms.',
+                recommendations: ['Practice deep breathing exercises', 'Consider therapy or counseling', 'Consult healthcare provider for treatment options']
+            },
+            'Sinusitis': {
+                symptoms: ['facial pain', 'nasal congestion', 'headache', 'cough', 'reduced sense of smell'],
+                severity: 'medium',
+                description: 'Inflammation of the sinuses causing pressure and congestion.',
+                recommendations: ['Use saline nasal rinses', 'Apply warm compresses to face', 'See doctor if symptoms persist beyond 10 days']
+            }
+        };
+
+        const commonSymptoms = [
+            'headache', 'fever', 'cough', 'fatigue', 'nausea',
+            'dizziness', 'sore throat', 'body aches', 'runny nose',
+            'stomach pain', 'diarrhea', 'vomiting', 'rash', 'shortness of breath'
+        ];
+
+        let selectedSymptoms = [];
+
+        // Initialize quick symptom buttons
+        function initQuickSymptoms() {
+            const container = document.getElementById('quickSymptoms');
+            commonSymptoms.forEach(symptom => {
+                const btn = document.createElement('button');
+                btn.className = 'quick-symptom-btn';
+                btn.textContent = symptom.charAt(0).toUpperCase() + symptom.slice(1);
+                btn.onclick = () => toggleQuickSymptom(symptom, btn);
+                container.appendChild(btn);
+            });
+        }
+
+        function toggleQuickSymptom(symptom, btn) {
+            if (selectedSymptoms.includes(symptom)) {
+                selectedSymptoms = selectedSymptoms.filter(s => s !== symptom);
+                btn.classList.remove('selected');
+            } else {
+                selectedSymptoms.push(symptom);
+                btn.classList.add('selected');
+            }
+            updateSymptomTags();
+        }
+
+        function addSymptom() {
+            const input = document.getElementById('symptomInput');
+            const symptom = input.value.trim().toLowerCase();
+            
+            if (symptom && !selectedSymptoms.includes(symptom)) {
+                selectedSymptoms.push(symptom);
+                updateSymptomTags();
+                input.value = '';
+            }
+        }
+
+        function removeSymptom(symptom) {
+            selectedSymptoms = selectedSymptoms.filter(s => s !== symptom);
+            updateSymptomTags();
+            
+            // Update quick symptom buttons
+            const buttons = document.querySelectorAll('.quick-symptom-btn');
+            buttons.forEach(btn => {
+                if (btn.textContent.toLowerCase() === symptom) {
+                    btn.classList.remove('selected');
+                }
+            });
+        }
+
+        function updateSymptomTags() {
+            const container = document.getElementById('symptomTags');
+            container.innerHTML = '';
+            
+            selectedSymptoms.forEach(symptom => {
+                const tag = document.createElement('div');
+                tag.className = 'symptom-tag';
+                tag.innerHTML = `
+                    <span>${symptom.charAt(0).toUpperCase() + symptom.slice(1)}</span>
+                    <button onclick="removeSymptom('${symptom}')">×</button>
+                `;
+                container.appendChild(tag);
+            });
+        }
+
+        function calculateMatch(conditionSymptoms, userSymptoms) {
+            let matches = 0;
+            userSymptoms.forEach(symptom => {
+                if (conditionSymptoms.some(cs => cs.includes(symptom) || symptom.includes(cs))) {
+                    matches++;
+                }
+            });
+            return (matches / conditionSymptoms.length) * 100;
+        }
+
+        function analyzeSymptoms() {
+            if (selectedSymptoms.length === 0) {
+                alert('Please add at least one symptom to analyze.');
+                return;
+            }
+
+            const results = [];
+            
+            // Analyze each condition
+            Object.keys(medicalDatabase).forEach(condition => {
+                const data = medicalDatabase[condition];
+                const matchPercentage = calculateMatch(data.symptoms, selectedSymptoms);
+                
+                if (matchPercentage > 0) {
+                    results.push({
+                        name: condition,
+                        match: matchPercentage,
+                        ...data
+                    });
+                }
+            });
+
+            // Sort by match percentage
+            results.sort((a, b) => b.match - a.match);
+
+            // Display results
+            displayResults(results);
+        }
+
+        function displayResults(results) {
+            const resultsDiv = document.getElementById('results');
+            const summaryDiv = document.getElementById('diagnosisSummary');
+            const severityBadge = document.getElementById('severityBadge');
+            const conditionList = document.getElementById('conditionList');
+            const recommendationList = document.getElementById('recommendationList');
+
+            if (results.length === 0) {
+                summaryDiv.textContent = 'No matching conditions found. Please consult a healthcare professional.';
+                severityBadge.textContent = '';
+                conditionList.innerHTML = '';
+                recommendationList.innerHTML = '';
+            } else {
+                const topMatch = results[0];
+                summaryDiv.textContent = `Based on your symptoms, you may have ${topMatch.name}.`;
+                
+                severityBadge.textContent = `Severity: ${topMatch.severity.toUpperCase()}`;
+                severityBadge.className = `severity-badge severity-${topMatch.severity}`;
+
+                // Display conditions
+                conditionList.innerHTML = '';
+                results.slice(0, 5).forEach(result => {
+                    const li = document.createElement('li');
+                    li.className = 'condition-item';
+                    li.innerHTML = `
+                        <h4>${result.name}</h4>
+                        <span class="match-score">${Math.round(result.match)}% match</span>
+                        <p>${result.description}</p>
+                    `;
+                    conditionList.appendChild(li);
+                });
+
+                // Display recommendations
+                recommendationList.innerHTML = '';
+                topMatch.recommendations.forEach(rec => {
+                    const li = document.createElement('li');
+                    li.textContent = rec;
+                    recommendationList.appendChild(li);
+                });
+            }
+
+            resultsDiv.classList.add('show');
+            resultsDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Allow Enter key to add symptom
+        document.getElementById('symptomInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addSymptom();
+            }
+        });
+
+        // Initialize
+        initQuickSymptoms();
+    </script>
+</body>
+</html>
